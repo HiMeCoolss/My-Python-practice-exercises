@@ -48,7 +48,7 @@ frame.set_draw_handler(draw)
 timer = sg.create_timer(1000, print_count)
 
 
-frame.add_button('Button 1, click, 150)
+frame.add_button('Button 1', click, 150)
 frame.add_button('Button 2', click2, 150)
 timer.start()
 frame.start()
