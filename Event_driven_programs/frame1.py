@@ -1,6 +1,6 @@
 import SimpleGUICS2Pygame.simpleguics2pygame as sg
 
-message = "Choose little nigga..."
+message = "Choose..."
 count = 10
 button_clicked = "none"
 def click():
