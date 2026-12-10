@@ -66,6 +66,7 @@ def click_retry():
         
     
 def name_to_number():
+    """Converts the player's choice into a number."""
     global button_click
     if button_click == 'rock':
         return 0
@@ -81,6 +82,7 @@ def name_to_number():
         return 'not valid'
 
 def number_to_name(number):
+    """Converts the computer's choice into a name."""
     if number == 0:
         return 'rock'
     elif number == 1:
@@ -115,6 +117,7 @@ def rpsls():
         result_message = "Player wins!"
     
 def draw(canvas):
+    """Displays text on to the frame's canvas."""
     if button_click != 'none' and button_click != 'retry warning': 
         canvas.draw_text(computer_message, [100, 100], 40, 'white', 'sans-serif')
         canvas.draw_text(player_message, [100, 200], 40, 'white', 'sans-serif')
