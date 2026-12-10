@@ -21,7 +21,6 @@ def print_count():
     print(count)
     
 def stop_timer():
-    global timer_stopped
     timer.stop()
 
 def continue_timer():
