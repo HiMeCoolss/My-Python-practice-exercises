@@ -130,6 +130,8 @@ def draw(canvas):
         canvas.draw_text('Choose one!', [100, 100], 40, 'white', 'sans-serif')
         canvas.draw_text('Rock, Paper, Scissors, Spock or Lizard?', [100, 200], 40, 'white', 'sans-serif')
         canvas.draw_text(str(count), [100, 300], 40, 'white', 'sans-serif')
+    if result_message == 'Player wins!':
+            canvas.draw_text('You fucking cheeky nigger.', [100, 400], 40, 'white', 'sans-serif')
 
 def decrement():
     """Decreases the variable count by one."""

@@ -57,6 +57,9 @@ def word_input(text):
         #message = 'none'
         #enter_word = False   
         #inp_word = False
+        
+def end_program():
+    f.stop()
 
 def draw(cvs):
     if enter_word:
@@ -73,5 +76,6 @@ f = sg.create_frame('Pig Latin', 1000, 800)
 f.set_draw_handler(draw)
 f.set_canvas_background('black')
 f.add_input('Enter a word:', word_input, 150)
+f.add_button("End program", end_program, 150)
 #f.add_button('Reset', click_reset, 150)
 f.start()
