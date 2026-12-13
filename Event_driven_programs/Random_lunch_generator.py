@@ -53,6 +53,7 @@ def click_reset():
         food_number = 'none'
         message = 'none'
         button_click_reset = True
+        button_click = False
     elif button_click_reset == True:
         warning = 'already resetted'
     
