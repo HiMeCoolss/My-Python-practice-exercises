@@ -62,7 +62,7 @@ def end_program():
     
 def draw(canvas):
     if button_click == True:
-        canvas.draw_text(message, [60, 100], 35, 'white')
+        canvas.draw_text("Today's lunch is: " +  message + '.', [60, 100], 35, 'white')
         canvas.draw_text('Now go get some ' + message.lower() + ' baby!', 
                          [60, 160], 35, 'white')
     else:
