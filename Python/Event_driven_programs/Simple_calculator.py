@@ -1,5 +1,4 @@
-print('Start the program? (Y/N) ')
-decision = input('')
+decision = input('Start the program? (Y/N)\n')
 
 if decision.lower() in ('yes', 'y', 'yeah'):
     import SimpleGUICS2Pygame.simpleguics2pygame as sg
@@ -20,19 +19,19 @@ if decision.lower() in ('yes', 'y', 'yeah'):
         store, operand = operand, store
 
     def add():
-        global store, operand
+        global store
         store += operand
 
     def sub():
-        global store, operand
+        global store
         store -= operand
         
     def multi():
-        global store, operand
+        global store
         store *= operand
         
     def div():
-        global store, operand
+        global store
         store /= operand
 
     def click_print():
@@ -43,7 +42,7 @@ if decision.lower() in ('yes', 'y', 'yeah'):
             button_click_print = 'resetted'
             
     def click_swap():
-        global button_click_print, message, div_by_0, click_swap
+        global message, div_by_0
         if button_click_print == False:
             message = 'no print yet'
         elif button_click_print and (store_error_message == False and operand_error_message == False):
@@ -51,7 +50,7 @@ if decision.lower() in ('yes', 'y', 'yeah'):
             div_by_0 = False
         
     def click_add():
-        global button_click_print, message, div_by_0
+        global message, div_by_0
         if button_click_print == False:
             message = 'no print yet'
         elif button_click_print and (store_error_message == False and operand_error_message == False):
@@ -59,7 +58,7 @@ if decision.lower() in ('yes', 'y', 'yeah'):
             div_by_0 = False
         
     def click_sub():
-        global button_click_print, message, div_by_0
+        global message, div_by_0
         if button_click_print == False:
             message = 'no print yet'
         elif button_click_print and (store_error_message == False and operand_error_message == False):
@@ -67,7 +66,7 @@ if decision.lower() in ('yes', 'y', 'yeah'):
             sub()
         
     def click_multi():
-        global button_click_print, message, div_by_0
+        global message, div_by_0
         if button_click_print == False:
             message = 'no print yet'
         elif button_click_print and (store_error_message == False and operand_error_message == False):
@@ -75,7 +74,7 @@ if decision.lower() in ('yes', 'y', 'yeah'):
             multi()
         
     def click_div():
-        global div_by_0, operand, message, button_click_print
+        global div_by_0, message
         if button_click_print == False:
             message = 'no print yet'
         elif button_click_print and (store_error_message == False and operand_error_message == False):
@@ -88,7 +87,7 @@ if decision.lower() in ('yes', 'y', 'yeah'):
     def click_reset_variables():
         global store, operand, button_click_print, click_reset
         global operand_error_message, store_error_message, message
-        global input_store, input_operand, button_click_print
+        global input_store, input_operand, button_click_print, div_by_0
         if button_click_print == True and (
             store_error_message == False 
             and operand_error_message == False):
@@ -100,6 +99,7 @@ if decision.lower() in ('yes', 'y', 'yeah'):
             input_store = 'empty'
             input_operand = 'empty'
             button_click_print = 'resetted'
+            div_by_0 = False
         elif button_click_print == 'resetted' and (
             store_error_message == False and operand_error_message == False
             ) and (input_store != 'empty' or input_operand != 'empty'
@@ -111,6 +111,7 @@ if decision.lower() in ('yes', 'y', 'yeah'):
             message = 'none'
             input_store = 'empty'
             input_operand = 'empty'
+            div_by_0 = False
     
     def enter_store(inp_store):
         global store, input_store, message, store_error_message
@@ -154,10 +155,10 @@ if decision.lower() in ('yes', 'y', 'yeah'):
         frame.stop()
         
     def draw(canvas):
-        global store, operand
         #if - elif - else chain 1
         if button_click_print == True or button_click_print == 'resetted':
-            if (not input_store or not input_operand) and (input_operand != 'empty' or input_store != 'empty'):
+            if (not input_store or not input_operand) and (
+                input_operand != 'empty' or input_store != 'empty'):
                 if message == 'StoreValueError':
                     if click_reset:
                         if operand_error_message or store_error_message:

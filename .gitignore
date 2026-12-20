@@ -1,0 +1,11 @@
+.venv/
+.vscode/
+__pycache__/
+*.pyc
+.DS_Store
+build/
+dist/
+.ruff_cache/
+.env
+.env.*
+VS_Code_*.txt

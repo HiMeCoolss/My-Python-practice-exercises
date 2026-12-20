@@ -31,7 +31,6 @@ def rpsls(player_choice):
     print('Player chooses' + ' ' + player_choice)
     if player_number == 'not valid':
         print('Error: Not a valid option.')
-
     else:
         comp_number = random.randrange(0, 5)
         comp_choice = number_to_name(comp_number)

@@ -1,8 +1,8 @@
-def name_and_age(name, age):
-    return (age >=0)
+def name_and_age(age):
+    return (age >= 0)
 
-def test(name,age):
-    if name_and_age(name, age):
+def test(name, age):
+    if name_and_age(age):
         print(name + " is " + str(age) + " years old.")
     else:
         print("Error: Invalid age.")
