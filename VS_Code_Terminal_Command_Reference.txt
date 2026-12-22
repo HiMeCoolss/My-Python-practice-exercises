@@ -1,0 +1,736 @@
+======================================================================
+TERMINAL COMMAND REFERENCE — PYTHON, VS CODE & GIT
+======================================================================
+For macOS (bash/zsh), with notes for Windows where useful.
+Designed for beginner Python developers and future university projects.
+
+HOW TO USE THIS FILE
+--------------------
+Open it in VS Code and use Cmd + F to find a command or topic.
+Commands below are typed into the TERMINAL, not into a Python file.
+Replace example names such as main.py, requests and my_project with
+actual names where appropriate. Do not type the terminal prompt ($ or %).
+Run commands one at a time. Lines beginning with # are shell comments.
+
+CONTENTS (search for a section number or heading)
+  01  Terminal essentials and navigation
+  02  Files and folders
+  03  Running Python and checking installations
+  04  Virtual environments (venv)
+  05  Installing and managing packages (pip)
+  06  Using uv (optional alternative to pip/venv)
+  07  Saving and restoring dependencies
+  08  Git and GitHub: everyday workflow
+  09  Git: branches, history and undoing changes
+  10  PyInstaller: creating executables
+  11  Debugging and testing
+  12  Useful future development commands
+  13  Troubleshooting common errors
+  14  Windows PowerShell equivalents
+  15  Quick daily workflow and documentation
+
+======================================================================
+01 | TERMINAL ESSENTIALS AND NAVIGATION
+======================================================================
+In VS Code: Terminal > New Terminal opens an integrated terminal.
+Ctrl + ` toggles the terminal (default shortcut).
+
+pwd                           Show the current working directory.
+ls                            List files and folders.
+ls -a                         Include hidden files such as .venv and .git.
+ls -l                         Show detailed file information.
+ls -lah                       Include hidden files, sizes in readable units.
+ls Python                     List contents of the Python folder.
+cd Python                     Enter a folder in the current directory.
+cd ..                         Go up one directory.
+cd ../..                      Go up two directories.
+cd ~                          Go to your home directory.
+cd -                          Return to the previous directory.
+clear                         Clear the terminal display, not your files.
+whoami                        Display your current account name.
+history                       Show previous commands (may contain secrets).
+
+Keyboard shortcuts:
+  Tab                         Complete a file name or command.
+  Up / Down arrows            Browse previously entered commands.
+  Ctrl + C                    Interrupt a running program or infinite loop.
+  Ctrl + D                    Exit Python REPL; at an empty shell prompt,
+                              usually close the shell.
+  Ctrl + L                    Clear the screen in common shells.
+  Ctrl + A / Ctrl + E         Move to start / end of the command line.
+  Ctrl + U                    Clear text before the cursor (bash/zsh defaults).
+
+PATHS: RELATIVE VS ABSOLUTE
+  ./                          Current directory.
+  ../                         Parent directory.
+  ~/                          Your home directory.
+  /                           Root of the filesystem.
+
+Example: your existing Python project is 01_basics.
+  cd ~/Documents/Python/01_basics
+  ls -la
+
+  ./.venv/bin/python          Python inside this project's environment.
+  /.venv/bin/python           Looks at filesystem root — usually WRONG.
+
+Spaces in file or folder names require quoting or escaping:
+  cd "Event-driven programs"
+  python3 "my script.py"
+  cd Event-driven\ programs
+
+Use ONE correct pair of quotes, not '"path"'. The latter passes literal
+quotation marks as part of the file name. Underscores in folder names
+(e.g. Event_driven_programs) also help avoid quoting mistakes.
+
+======================================================================
+02 | FILES AND FOLDERS
+======================================================================
+mkdir my_project              Create a folder.
+mkdir -p projects/calculator  Create parent and child folders if needed.
+touch main.py                 Create an empty file if it doesn't exist.
+                              If it exists, update its modification time.
+cp main.py backup.py          Copy a file (may overwrite the destination).
+cp -i main.py backup.py        Ask before overwriting a file.
+cp -R source_folder backup    Copy a folder recursively.
+mv old.py new.py               Rename a file (may overwrite destination).
+mv -i main.py projects/        Move a file, ask before overwriting.
+cat notes.txt                 Print a text file's contents.
+less notes.txt                Read a long text file; press q to quit.
+head -n 10 notes.txt           Display the first 10 lines.
+tail -n 10 notes.txt           Display the last 10 lines.
+wc -l main.py                  Count newline characters (usually lines).
+find . -name 'main.py'         Find files called main.py below here.
+find . -name '*.py'            Find Python files below the current folder.
+grep -n 'def ' main.py         Find lines containing 'def ' and line numbers.
+open .                         Open the current directory in Finder (macOS).
+open notes.txt                 Open a file using its default application.
+code .                         Open the current directory in VS Code.
+code main.py                   Open a file in VS Code.
+
+If 'code' is not found on macOS:
+  Cmd + Shift + P in VS Code > Shell Command: Install 'code' command in PATH.
+  Open a new terminal and retry. You can also use File > Open Folder.
+
+DELETING FILES — BE CAREFUL
+  rm -i unwanted.txt           Delete a file after confirmation.
+  rmdir empty_folder            Remove an empty directory only.
+  rm -r folder_name             Delete a folder AND everything inside it.
+
+rm normally bypasses Trash. Check pwd and ls first. Prefer Finder's Move
+ to Trash if unsure. Avoid rm -rf, sudo rm and broad wildcard deletion.
+
+======================================================================
+03 | RUNNING PYTHON AND CHECKING INSTALLATIONS
+======================================================================
+python3 --version              Show Python version (global or active env).
+python --version               Same, if the python command is available.
+which python3                  Locate the Python command on macOS.
+which python                   Locate python (if available).
+command -v python3              Another way to find the Python command.
+python3 -c "import sys; print(sys.executable)"
+                               Show the exact interpreter actually running.
+python3 main.py                Run a Python script.
+python3 "folder/my script.py"  Run a script with spaces in its path.
+python3 -i main.py             Run the script, then enter interactive mode.
+python3                        Start Python REPL (>>> prompt).
+
+Inside the REPL, type Python expressions. Their results can appear even
+without print(). To return to the shell, type exit() or press Ctrl + D.
+Do not type shell commands such as pip install at the >>> prompt.
+
+python3 -m module_name          Run an installed module as a program,
+                               if it supports command-line execution.
+python3 -c "print(2 + 3)"       Run a short Python statement directly.
+python3 -m tkinter              Test whether Tkinter is available.
+
+On your current Mac, global Python may be at /opt/local/bin/python3,
+while VS Code may select .venv/bin/python. Identical version numbers
+(e.g. 3.13.15) do NOT mean identical environments.
+
+======================================================================
+04 | VIRTUAL ENVIRONMENTS (venv)
+======================================================================
+A virtual environment isolates a project's installed Python packages.
+You generally create it ONCE per project, not every time you open VS Code.
+
+CREATE A NEW ENVIRONMENT (from your project root):
+  python3 -m venv .venv
+
+If your existing .venv works, do not recreate it unnecessarily.
+To use a particular installed interpreter, e.g. MacPorts Python 3.13:
+  /opt/local/bin/python3.13 -m venv .venv
+  (First verify that this executable exists.)
+
+ACTIVATE (macOS bash/zsh):
+  source .venv/bin/activate
+
+Your prompt may now start with (.venv). Verify with:
+  which python
+  python -c "import sys; print(sys.executable)"
+  python -c "import sys; print(sys.prefix != sys.base_prefix)"
+The last command should print True for a normal venv.
+
+DEACTIVATE:
+  deactivate
+
+RUN WITHOUT ACTIVATING (from project root):
+  ./.venv/bin/python main.py
+  ./.venv/bin/python -m pip install numpy
+
+Your current 01_basics example:
+  cd ~/Documents/Python/01_basics
+  ./.venv/bin/python "Python/Event_driven_programs/testGUI.py"
+
+SELECT THE ENVIRONMENT IN VS CODE:
+  Cmd + Shift + P > Python: Select Interpreter > .venv/bin/python
+  Open a NEW terminal afterward. Selecting an interpreter in VS Code
+  does not necessarily activate an already open terminal.
+
+IF .venv SEEMS TO DISAPPEAR:
+  pwd
+  ls -la
+  ls .venv/bin/python
+  source .venv/bin/activate
+If it exists but is hidden in Explorer, check Files: Exclude and
+Explorer: Exclude Git Ignore in VS Code settings.
+Do not remove .venv from .gitignore simply to make it visible.
+
+======================================================================
+05 | INSTALLING AND MANAGING PACKAGES (pip)
+======================================================================
+Activate .venv first, OR use its Python executable explicitly.
+Prefer python -m pip over plain pip: it targets that Python interpreter.
+
+python -m pip --version          Show pip version AND installation path.
+python -m pip install numpy      Install NumPy.
+python -m pip install requests   Install Requests (HTTP requests).
+python -m pip install pygame     Install Pygame.
+python -m pip install SimpleGUICS2Pygame
+                                 Install local CodeSkulptor SimpleGUI.
+python -m pip install pyinstaller
+                                 Install PyInstaller for packaging.
+python -m pip install numpy pandas matplotlib
+                                 Install several packages at once.
+python -m pip install --upgrade pip
+                                 Update pip in this environment.
+python -m pip install --upgrade numpy
+                                 Update NumPy (may affect compatibility).
+python -m pip install 'numpy==2.2.6'
+                                 Example: install an exact version.
+python -m pip list               List installed packages and versions.
+python -m pip list --outdated    Find packages with newer versions available.
+python -m pip show numpy         Show version, location, dependencies, etc.
+python -m pip check              Check for incompatible/missing dependencies.
+python -m pip uninstall numpy    Uninstall NumPy after confirmation.
+python -m pip install --help     View installation options.
+
+If not activated, use the explicit project interpreter instead:
+  ./.venv/bin/python -m pip install numpy
+  ./.venv/bin/python -m pip show numpy
+
+Check a package can actually be imported:
+  python -c "import numpy; print(numpy.__version__)"
+  python -c "import numpy; print(numpy.__file__)"
+  python -c "import SimpleGUICS2Pygame; print(SimpleGUICS2Pygame.__file__)"
+
+Package names and import names are not always identical:
+  pip install pyinstaller       -> python -m PyInstaller
+  pip install scikit-learn      -> import sklearn
+  pip install Pillow            -> from PIL import Image
+  pip install SimpleGUICS2Pygame ->
+      import SimpleGUICS2Pygame.simpleguics2pygame as sg
+
+Do not use sudo pip install or --break-system-packages for routine work.
+Install packages into the project environment instead. Only install
+packages from sources you trust; check exact names to avoid impostors.
+Do not run every example here merely because it is listed.
+
+======================================================================
+06 | USING uv (OPTIONAL ALTERNATIVE TO pip/venv)
+======================================================================
+uv is a Python package and project manager, NOT an environment itself.
+You already have experience installing uv through your VS Code setup.
+
+uv --version                    Check uv is installed.
+uv venv                         Create .venv using an available Python.
+uv venv --python 3.13            Create .venv with Python 3.13.
+uv pip install numpy            Install into a discovered virtual env.
+uv pip list                     List installed packages.
+uv pip show numpy               Show package information.
+uv pip uninstall numpy          Remove a package (check env first).
+uv pip check                    Check dependency compatibility.
+uv pip freeze                   Print installed package versions.
+uv pip install -r requirements.txt
+                                Install dependencies from a file.
+
+To explicitly target the intended environment:
+  uv pip install --python ./.venv/bin/python numpy
+
+A uv-created venv may not contain pip unless seeded. If python -m pip
+reports 'No module named pip', uv pip commands can still work.
+
+FUTURE: uv PROJECT WORKFLOW (separate from the commands above)
+In a NEW project folder, once you want project-managed dependencies:
+  uv init                       Initialize project metadata (pyproject.toml).
+  uv add requests               Add dependency and update the lockfile/env.
+  uv run python main.py          Run with the project's managed environment.
+  uv sync                       Synchronize env with project dependencies.
+  uv remove requests             Remove declared dependency.
+
+uv sync may remove packages not declared in the project. Do not switch
+an existing working project to this workflow blindly. For now, ordinary
+venv + pip OR uv pip is sufficient. Commit pyproject.toml and uv.lock
+for a uv project; do not commit .venv.
+
+======================================================================
+07 | SAVING AND RESTORING DEPENDENCIES
+======================================================================
+With your project environment active:
+  python -m pip freeze > requirements.txt
+
+This records installed packages and pinned versions, including indirect
+ dependencies. Inspect the file before committing: local paths or private
+ URLs may appear. For a reusable project, consider a smaller, intentional
+ dependency list instead of freezing every unrelated package.
+
+To restore a project on another machine:
+  python3 -m venv .venv
+  source .venv/bin/activate
+  python -m pip install -r requirements.txt
+
+Windows: see section 14. Some pinned dependencies may be platform-specific
+or incompatible with a different Python version.
+
+The > operator redirects output into a file, replacing its contents.
+The >> operator appends instead of replacing. Use these carefully.
+
+======================================================================
+08 | GIT AND GITHUB: EVERYDAY WORKFLOW
+======================================================================
+Git tracks file changes locally. GitHub hosts repositories online.
+Run Git commands inside your actual repository folder, not an unrelated
+workspace or the original folder if you are using a separate clone.
+
+ONE-TIME GIT SETUP:
+  git --version
+  git config --global user.name "Your Name"
+  git config --global user.email "your-email@example.com"
+  git config --global user.name
+  git config --global user.email
+
+Use your GitHub-associated email or GitHub's noreply email for privacy.
+These settings identify your commits; they do not sign in to GitHub.
+Use VS Code's GitHub sign-in/authentication when prompted.
+
+CLONE AN EXISTING REPOSITORY:
+  git clone https://github.com/USERNAME/REPOSITORY.git
+  cd REPOSITORY
+
+Replace USERNAME and REPOSITORY. Or use Cmd + Shift + P > Git: Clone.
+Clone to a separate location rather than into another repository.
+To verify which repo you are using:
+  git rev-parse --show-toplevel
+  git remote -v
+  git branch --show-current
+
+START A NEW LOCAL REPOSITORY (only for a new project):
+  git init
+Use VS Code Source Control > Publish to GitHub to create the remote.
+If a GitHub repo already contains work, cloning it first is usually easier.
+
+EVERYDAY COMMANDS:
+  git status                    See changes, branch, and staging state.
+  git fetch                     Download remote history, do not integrate.
+  git pull                      Download and integrate upstream changes
+                                using the configured strategy.
+  git pull --rebase             Replay unpublished local commits on top
+                                of fetched upstream commits.
+  git pull --no-rebase          Integrate using merge, if needed.
+  git diff                      Inspect unstaged changes to tracked files.
+  git diff --staged             Inspect staged changes before committing.
+  git add main.py               Stage just main.py.
+  git add Python/Conditionals/  Stage changes under that folder.
+  git add .                     Stage all changes below the current folder.
+                                Review git status before doing this.
+  git commit -m "Add calculator" Record staged changes locally.
+  git push                      Upload local commits to the configured remote.
+  git push -u origin main        Set upstream and push main (first time only
+                                if needed; use your actual branch name).
+
+Example for your personal repository:
+  git status
+  git pull --rebase
+  # Edit and save your code in VS Code.
+  git add main.py
+  git diff --staged
+  git commit -m "Improve input validation"
+  git push
+
+Before pulling, save your work and make sure your working tree is clean
+(commit or stash changes you want to keep). If you made changes on your
+phone, pull before working on your Mac. Neither merge nor rebase simply
+lets the newest version win. Conflicts may need manual resolution.
+Avoid force-pushing or rebasing already-shared commits.
+
+PROJECT-LEVEL .gitignore (create this in the repository root):
+  .venv/
+  __pycache__/
+  *.pyc
+  .DS_Store
+  build/
+  dist/
+  .env
+  .env.*
+  !.env.example
+  .pytest_cache/
+  .ruff_cache/
+
+These are FILE CONTENTS, not commands. Do not ignore source code or your
+requirements.txt. PyInstaller .spec files may be useful build configs;
+keep them if customized. .gitignore does not untrack existing commits.
+Never commit passwords, tokens or private keys. If exposed, revoke/rotate
+ them — ignoring or deleting the file later is not sufficient.
+Keep graded Coursera solutions private and follow course sharing rules.
+
+======================================================================
+09 | GIT: BRANCHES, HISTORY AND UNDOING CHANGES (FOR LATER)
+======================================================================
+git log --oneline                 Show concise commit history.
+git log --oneline --graph --all    Visualize branches and commits.
+git show HEAD                     Inspect the latest commit.
+git branch                        List local branches.
+git branch -a                     List local and remote-tracking branches.
+git switch main                   Switch to main (if it exists).
+git switch -c feature-calculator   Create and switch to a new branch.
+git push -u origin feature-calculator
+                                  Publish the branch for collaboration.
+
+To merge a completed branch into main locally (with a clean tree):
+  git switch main
+  git pull --ff-only
+  git merge feature-calculator
+  git push
+
+git restore --staged main.py      Unstage a file, keep its changes.
+  (For an existing repo with commits; initial commit may differ.)
+git restore main.py               WARNING: discard unstaged changes to a
+                                  tracked file, replacing from index.
+git revert COMMIT_HASH            Create a new commit that reverses an
+                                  earlier commit; may require conflicts
+                                  to be resolved. Use actual commit ID.
+git stash push -u -m "Work in progress"
+                                  Temporarily store tracked and untracked
+                                  changes (not ignored files).
+git stash list                    List saved stashes.
+git stash apply                   Restore latest stash, keep stash entry.
+git stash pop                     Apply latest stash and remove it if
+                                  successful. Conflicts are possible.
+
+If a rebase conflicts:
+  git status                      Find conflicted files.
+  # Open files and resolve the conflicting code in VS Code.
+  git add main.py                 Stage each resolved file.
+  git rebase --continue           Continue the rebase.
+  git rebase --abort              Cancel in-progress rebase if necessary.
+For a merge instead, use git merge --abort to cancel an in-progress merge.
+Do not run abort commands unless the respective operation is in progress.
+Avoid git reset --hard, git clean -fd and git push --force until you fully
+understand what they remove or overwrite. They are not everyday fixes.
+
+======================================================================
+10 | PYINSTALLER: CREATING EXECUTABLES
+======================================================================
+Install it in the SAME environment as your app's dependencies:
+  python -m pip install pyinstaller
+  python -m PyInstaller --version
+
+Build a command-line executable (with active environment):
+  python -m PyInstaller --onefile main.py
+
+Build a macOS GUI app (recommended starting point for your SimpleGUI app):
+  python -m PyInstaller --onedir --windowed main.py
+
+Your existing calculator example (from 01_basics, no activation needed):
+  ./.venv/bin/python -m PyInstaller --onedir --windowed "Python/Event_driven_programs/Simple_calculator.py"
+
+Output normally appears in dist/ under the terminal's working directory.
+  ls dist
+  open dist/Simple_calculator.app     Launch the macOS .app bundle.
+  ./dist/main                         Run a --onefile CLI executable.
+  ./dist/main/main                    Run a --onedir CLI executable.
+
+More options (use only when needed):
+  python -m PyInstaller --clean --onedir --windowed --name Calculator main.py
+  python -m PyInstaller --onedir --windowed --icon icon.icns main.py
+  python -m PyInstaller --help
+
+--onefile       Single executable, usually extracts resources at runtime.
+--onedir        Folder with executable and dependencies.
+--windowed      GUI mode/no console; on macOS can create an .app bundle.
+--name          Set output name.
+--icon          Custom application icon (macOS .icns is a common choice).
+--clean         Clean PyInstaller cache before building.
+
+Rebuild after editing your Python source. If a GUI app silently fails,
+try building without --windowed and run the executable from a terminal
+for traceback output. Extra data files or dynamic imports may need
+additional PyInstaller options. Build on the target OS: a Mac .app is
+not a Windows .exe. Architecture, OS compatibility and signing matter
+when sharing apps. Exclude generated build/ and dist/ from regular Git.
+
+======================================================================
+11 | DEBUGGING AND TESTING
+======================================================================
+Read tracebacks from the bottom up: identify the exception type, then
+look at the file name and line number in your own code.
+
+python -m py_compile main.py     Check whether a file compiles (syntax).
+python -m pdb main.py            Run Python's interactive debugger.
+                                 Useful later; VS Code also has a GUI debugger.
+
+Common pdb commands (inside the debugger, not in the shell):
+  n                              Next line in the current function.
+  s                              Step into a function call.
+  c                              Continue execution.
+  p variable                     Print the value of a variable.
+  q                              Quit the debugger.
+
+Testing with the standard library (no separate install needed):
+  python -m unittest             Discover and run compatible tests.
+  python -m unittest discover -v Run discovered tests with more detail.
+
+Testing with pytest (optional, once you write test_*.py files):
+  python -m pip install pytest
+  python -m pytest
+  python -m pytest -v
+  python -m pytest tests/test_calculator.py
+
+Formatting and linting (optional, for future projects):
+  python -m pip install ruff
+  python -m ruff check .         Identify lint issues in the project.
+  python -m ruff format --check . Check formatting without changing files.
+  python -m ruff format .        Reformat Python files (review Git diff).
+
+Test your calculator with zero, negative numbers, decimals, blank input,
+and letters as well as ordinary numbers. A successful run is not proof
+that every edge case works. Do not use blanket exception handlers to hide
+errors you have not investigated.
+
+======================================================================
+12 | USEFUL FUTURE DEVELOPMENT COMMANDS
+======================================================================
+
+HELP AND DOCUMENTATION
+  man ls                         Read a macOS command's manual; q to quit.
+  python --help                  Python command-line options.
+  git help status                Read Git documentation for status.
+  python -m pip help install     Detailed help for a pip subcommand.
+  python -m pydoc math            Read Python's math module documentation.
+  python -m pydoc numpy          Read docs for installed NumPy.
+
+DATA SCIENCE AND AI (install when you actually need these)
+  python -m pip install numpy pandas matplotlib
+  python -m pip install scikit-learn
+  python -m pip install jupyterlab
+  jupyter lab                    Start JupyterLab in the active environment.
+  # Ctrl + C stops the local server (confirm if asked).
+
+NumPy: numerical arrays and mathematical computation.
+Pandas: data tables, filtering and analysis.
+Matplotlib: plotting graphs.
+Scikit-learn: classical machine learning.
+JupyterLab: interactive notebooks and data exploration.
+These are separate libraries; you don't need to install all of them now.
+For VS Code notebooks, use the Jupyter extension and choose your .venv
+kernel. If prompted, install ipykernel into that environment.
+
+LOCAL WEB DEVELOPMENT (for later)
+  python -m http.server 8000 --bind 127.0.0.1
+                                 Serve current directory locally for testing.
+  open http://127.0.0.1:8000       Open it in your browser (macOS).
+  # Ctrl + C stops the server.
+Only serve a project folder without private files. This simple server
+is for development, not production. Do not expose it to the internet.
+  curl -I https://www.python.org/ Show HTTP response headers.
+
+SYSTEM CHECKS (macOS)
+  uname -m                       Show architecture (e.g. x86_64 or arm64).
+  sw_vers                        Show macOS version.
+  df -h                          Show disk space by mounted filesystem.
+  du -sh .venv                   Show total space used by .venv.
+  top                            Monitor processes; q to quit.
+  lsof -nP -iTCP:8000 -sTCP:LISTEN
+                                 Find processes listening on port 8000.
+
+Optional: MacPorts (you previously used Python installed via MacPorts).
+  port version                   Check MacPorts installation.
+  port installed                 List installed ports.
+  port search py313              Search for Python 3.13-related ports.
+  port info py313-tkinter        Check Tkinter package information.
+Avoid removing or upgrading working Python installations without a
+specific reason. MacPorts manages system-level software; pip and uv
+manage Python dependencies. They are not interchangeable.
+
+======================================================================
+13 | TROUBLESHOOTING COMMON ERRORS
+======================================================================
+
+'command not found: python' / 'python3' / 'pip'
+  Check which python3, python3 --version and your interpreter selection.
+  Use python3 on macOS outside a venv if python is unavailable.
+  Inside an activated venv use python -m pip, not a random pip command.
+
+'No module named ...' / ModuleNotFoundError
+  The package may be installed in a different Python environment.
+  Check python -c "import sys; print(sys.executable)"
+  Check python -m pip show PACKAGE (substitute the package name).
+  Install into the intended environment, not necessarily global Python.
+  For PyInstaller, use the module name PyInstaller (capital P and I).
+
+'No module named pip'
+  If using uv, try uv pip install PACKAGE in the intended environment.
+  For a normal Python venv with ensurepip available, you can bootstrap pip:
+    python -m ensurepip --upgrade
+  Verify you are inside .venv first.
+
+'No such file or directory' / 'can't open file'
+  pwd
+  ls -la
+  Check the .py extension, spelling, capitalization and full path.
+  Use VS Code Explorer > right-click file > Copy Path, then quote it once.
+  ./.venv/bin/python "Python/Event_driven_programs/testGUI.py"
+  This assumes your current directory is 01_basics.
+
+'.venv' not showing / terminal no longer says (.venv)
+  ls -la
+  source .venv/bin/activate
+  which python
+  Select .venv/bin/python via Python: Select Interpreter in VS Code.
+  Open a new terminal. Do not create a new env if the old one works.
+  If the directory genuinely no longer exists, recreate and reinstall
+  from requirements.txt, or install the packages you know you need.
+  Virtual environments are not normally portable across moved projects
+  or between computers. Recreate them from dependency files if necessary.
+
+Git says 'rejected', 'non-fast-forward', or branches have diverged
+  git status
+  git fetch
+  git status
+  Save and commit/stash local work before pulling.
+  For unpublished personal commits: git pull --rebase, then git push.
+  Resolve conflicts if prompted. Never force-push as a first fix.
+
+Git says 'not a git repository'
+  pwd
+  ls -la
+  Navigate to the actual cloned repository folder.
+  Do not run git init merely to make the error disappear.
+
+Git seems to ignore a file unexpectedly
+  git status --ignored
+  git check-ignore -v path/to/file
+  The second command shows the matching ignore rule if applicable.
+  Review your .gitignore; do not force-add .venv or secrets.
+
+Program stuck or printing forever
+  Ctrl + C in its terminal. If Code Runner is running it, use Stop Code Run.
+
+Permission denied
+  Check that you own the file, the path is correct and the intended
+  interpreter is executable. Do not immediately use sudo to bypass it.
+
+======================================================================
+14 | WINDOWS POWERSHELL EQUIVALENTS (FOR A FUTURE WINDOWS PC)
+======================================================================
+The commands above assume macOS bash/zsh. On Windows use PowerShell
+in VS Code. Git and most Python -m commands remain the same.
+
+Task                         macOS bash/zsh          Windows PowerShell
+----                         --------------          ------------------
+List files                   ls -la                  Get-ChildItem -Force
+Current directory            pwd                     Get-Location
+Move to parent               cd ..                   cd ..
+Clear screen                 clear                   Clear-Host
+Find Python                  which python            Get-Command python
+Open current dir             open .                  explorer .
+Create virtual environment   python3 -m venv .venv    py -3 -m venv .venv
+Activate venv                source .venv/bin/activate
+                                                     .\.venv\Scripts\Activate.ps1
+Explicit venv interpreter    ./.venv/bin/python      .\.venv\Scripts\python.exe
+Deactivate                   deactivate              deactivate
+
+Example on Windows (without activating):
+  .\.venv\Scripts\python.exe -m pip install numpy
+  .\.venv\Scripts\python.exe main.py
+  .\.venv\Scripts\python.exe -m PyInstaller --onefile --windowed main.py
+
+If PowerShell blocks activation scripts, the explicit interpreter above
+works without activation. You can also use Command Prompt's activation:
+  .venv\Scripts\activate.bat
+That command is for cmd.exe, not PowerShell. Avoid changing global script
+execution policies simply to get a virtual environment working.
+
+If py is not installed but python is available, use:
+  python -m venv .venv
+
+VS Code Command Palette: Cmd + Shift + P on Mac; Ctrl + Shift + P on Windows.
+GitHub projects can be cloned on both platforms. Do not copy the .venv
+folder between Mac and Windows; recreate it on the destination computer.
+
+======================================================================
+15 | QUICK DAILY WORKFLOW AND DOCUMENTATION
+======================================================================
+
+A. RESUME PYTHON WORK (existing macOS project)
+  cd ~/Documents/Python/01_basics
+  source .venv/bin/activate
+  python -c "import sys; print(sys.executable)"
+  # Open and run the actual Python file you're working on.
+  python "Python/Event_driven_programs/testGUI.py"
+
+B. INSTALL A LIBRARY (example)
+  python -m pip install numpy
+  python -c "import numpy; print(numpy.__version__)"
+
+C. PUBLISH CODE (run inside your GitHub clone, which may be a different
+   directory from 01_basics)
+  git status
+  git pull --rebase              # only with clean working tree
+  # Edit/save/test files, then stage only what you want to publish.
+  git add main.py                # substitute actual file path
+  git diff --staged
+  git commit -m "Describe the change"
+  git push
+
+D. START A NEW PYTHON PROJECT (when you actually need a new one)
+  mkdir my_project
+  cd my_project
+  python3 -m venv .venv
+  source .venv/bin/activate
+  touch main.py
+  code .
+  # Select the new project's .venv interpreter in VS Code.
+  # Install only needed packages and create a project-level .gitignore.
+
+REFERENCE DOCUMENTATION (official links for further study)
+  Python command line: https://docs.python.org/3/using/cmdline.html
+  Python venv:         https://docs.python.org/3/library/venv.html
+  pip:                 https://pip.pypa.io/en/stable/cli/
+  uv:                  https://docs.astral.sh/uv/
+  VS Code Python:      https://code.visualstudio.com/docs/languages/python
+  VS Code Git:         https://code.visualstudio.com/docs/sourcecontrol/overview
+  Git commands:        https://git-scm.com/docs
+  GitHub:              https://docs.github.com/
+  PyInstaller:         https://pyinstaller.org/en/stable/usage.html
+  NumPy:               https://numpy.org/doc/stable/user/absolute_beginners.html
+
+FINAL REMINDER
+You do not need to memorize this entire file. Learn the commands you use
+regularly, and look up the rest when your projects require them. The most
+important habits are checking your current directory, using the correct
+Python interpreter, reviewing changes before committing, and understanding
+what a command will do before executing it.
+
+======================================================================
+END OF REFERENCE
+======================================================================
