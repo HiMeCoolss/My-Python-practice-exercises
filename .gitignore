@@ -9,3 +9,5 @@ dist/
 .env
 .env.*
 VS_Code_*.txt
+hello.py
+ruff.toml
