@@ -1,5 +1,6 @@
 def name_and_age(age):
-    return (age >= 0)
+    return age >= 0
+
 
 def test(name, age):
     if name_and_age(age):
@@ -7,8 +8,6 @@ def test(name, age):
     else:
         print("Error: Invalid age.")
 
-    
-    
+
 test("Duy", 17)
 test("Duy", -10)
-
