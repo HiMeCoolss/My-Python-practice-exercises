@@ -7,23 +7,27 @@ low = 0
 secret_number = 0
 remaining_guesses = 0
 
+
 def new_game():
     global remaining_guesses, secret_number
     secret_number = rd.randrange(low, high)
-    remaining_guesses = math.ceil(math.log((high - low + 1), 2)) 
-    print('New game. range is from ' + str(low) + ' to ' + str(high)) 
+    remaining_guesses = math.ceil(math.log((high - low + 1), 2))
+    print('New game. range is from ' + str(low) + ' to ' + str(high))
     print('Number of remaining guesses is ' + str(remaining_guesses))
     print('')
+
 
 def range_100():
     global high
     high = 100
     new_game()
-    
+
+
 def range_1000():
     global high
     high = 1000
     new_game()
+
 
 def input_guess(guess):
     global remaining_guesses
@@ -46,6 +50,7 @@ def input_guess(guess):
         print('You ran out of guesses. The number was ' + str(secret_number))
         print('')
         new_game()
+
 
 f = sg.create_frame("Guess the number", 800, 800)
 f.set_canvas_background('black')
