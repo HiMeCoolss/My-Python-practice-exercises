@@ -23,11 +23,6 @@ def decrement():
     count -= 1
 
 
-def print_count():
-    decrement()
-    print(count)
-
-
 def draw(canvas):
     if button_clicked == 'correct':
         canvas.draw_text('Good job!', [50, 50], 50, 'red', 'sans-serif')
@@ -36,7 +31,7 @@ def draw(canvas):
     elif button_clicked == 'wrong':
         canvas.draw_text('You failed.', [50, 50], 50, 'red', 'sans-serif')
 
-    elif count == 0 and button_clicked == 'none':
+    if count == 0 and button_clicked == 'none':
         canvas.draw_text('Too late!', [50, 50], 50, 'red', 'sans-serif')
         timer.stop()
 
@@ -48,7 +43,7 @@ def draw(canvas):
 frame = sg.create_frame("Choice", 1000, 1000)
 frame.set_canvas_background('black')
 frame.set_draw_handler(draw)
-timer = sg.create_timer(1000, print_count)
+timer = sg.create_timer(1000, decrement)
 
 
 frame.add_button('Choice 1', click, 150)
